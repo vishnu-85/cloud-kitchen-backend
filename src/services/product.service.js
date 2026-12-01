@@ -8,8 +8,25 @@ const toSlug = (value = '') =>
     .replace(/\s+/g, '-')
     .replace(/-+/g, '-');
 
+const DEFAULT_PAGE = 1;
+const DEFAULT_LIMIT = 10;
+const MAX_LIMIT = 100;
+
 const getProducts = async (filters = {}) => {
   const query = {};
+
+  const page = filters.page === undefined ? DEFAULT_PAGE : Number(filters.page);
+  const requestedLimit = filters.limit === undefined ? DEFAULT_LIMIT : Number(filters.limit);
+
+  if (!Number.isInteger(page) || page < 1) {
+    throw new Error('Page must be a positive integer');
+  }
+
+  if (!Number.isInteger(requestedLimit) || requestedLimit < 1) {
+    throw new Error('Limit must be a positive integer');
+  }
+
+  const limit = Math.min(requestedLimit, MAX_LIMIT);
 
   if (filters.categoryId) {
     query.categoryId = filters.categoryId;
@@ -27,9 +44,22 @@ const getProducts = async (filters = {}) => {
     query.isFeatured = String(filters.isFeatured).toLowerCase() === 'true';
   }
 
-  return Product.find(query)
-    .populate('categoryId', 'name slug')
-    .sort({ createdAt: -1 });
+  if(filters.search !== undefined) {
+    query.name = { $regex: filters.search, $options: 'i' };
+  }
+  const [products, total] = await Promise.all([
+    Product.find(query)
+      .populate('categoryId', 'name slug')
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit),
+    Product.countDocuments(query)
+  ]);
+
+  return {
+    products,
+    total
+  };
 };
 
 const getProductById = async (productId) => {

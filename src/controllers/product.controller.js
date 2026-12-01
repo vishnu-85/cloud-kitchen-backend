@@ -6,15 +6,21 @@ const XLSX = require('xlsx');
 
 const getProducts = async (req, res) => {
   try {
-    const products = await productService.getProducts(req.query);
+    const result = await productService.getProducts(req.query);
 
     res.status(200).json({
       success: true,
       message: 'Products fetched successfully',
-      data: products
+      data: result.products,
+      total: result.total,
     });
   } catch (error) {
-    res.status(500).json({
+    const status = [
+      'Page must be a positive integer',
+      'Limit must be a positive integer'
+    ].includes(error.message) ? 400 : 500;
+
+    res.status(status).json({
       success: false,
       message: error.message
     });

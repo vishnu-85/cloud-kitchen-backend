@@ -14,6 +14,7 @@ const cartRoutes = require('./src/routes/cart.routes');
 const orderRoutes = require('./src/routes/order.routes');
 const roleRoutes = require('./src/routes/role.routes');
 const permissionRoutes = require('./src/routes/permission.routes');
+const orderStatusRoutes = require('./src/routes/order_status.routes');
 
 const app = express();
 
@@ -47,5 +48,6 @@ app.use('/api/cart', Auth, cartRoutes);
 app.use('/api/orders', Auth, orderRoutes);
 app.use('/api/roles', Auth, roleRoutes);
 app.use('/api/permissions', Auth, permissionRoutes);
+app.use('/api/order-statuses', Auth, orderStatusRoutes);
 
 module.exports = app;
